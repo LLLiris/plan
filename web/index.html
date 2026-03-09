@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 策划师知识库控制台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Outfit:wght@300;400;600;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f2e8;
+      --ink: #1c1f26;
+      --card: #fffdf8;
+      --line: #d8cfbe;
+      --accent: #d14b2e;
+      --accent-2: #126b62;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Outfit, "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 12%, #ffd9a5 0, transparent 32%),
+        radial-gradient(circle at 88% 18%, #b6e5de 0, transparent 28%),
+        linear-gradient(180deg, #f8f5ee 0%, #efe8db 100%);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 24px auto 40px;
+      padding: 0 16px;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      background: rgba(255, 253, 248, 0.9);
+      animation: rise 0.5s ease;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "ZCOOL XiaoWei", serif;
+      font-size: 34px;
+      letter-spacing: 0.5px;
+    }
+
+    .sub {
+      margin-top: 8px;
+      opacity: 0.8;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      padding: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 8px 0 6px;
+    }
+
+    input,
+    select,
+    button,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      color: #fff;
+      background: var(--accent);
+      font-weight: 600;
+    }
+
+    button.secondary {
+      background: var(--accent-2);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      min-height: 20px;
+    }
+
+    .result-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #fffdfa;
+      animation: rise 0.35s ease;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: #4d5560;
+      margin-bottom: 8px;
+    }
+
+    .doc {
+      white-space: pre-wrap;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>AI 策划师知识库控制台</h1>
+      <div class="sub">先添加表格 -> 自动分析 -> 注册Schema -> 增量建库 -> 语义检索</div>
+      <div style="margin-top:12px;">
+        <a href="/static/planner_chat.html"
+          style="display:inline-block;padding:10px 14px;border-radius:10px;background:var(--accent-2);color:#fff;text-decoration:none;font-weight:600;">进入活动策划对话面板</a>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:16px;">
+      <h2>新表接入向导</h2>
+      <div class="row">
+        <div>
+          <label for="fileInput">1) 上传xlsx表格</label>
+          <input id="fileInput" type="file" accept=".xlsx" />
+        </div>
+        <div>
+          <label for="fileList">2) 选择已上传文件</label>
+          <select id="fileList"></select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button id="btnUpload" class="secondary">上传文件</button>
+        <button id="btnAnalyze">分析表结构</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <label for="sheetName">Sheet</label>
+          <input id="sheetName" placeholder="如：Sheet1" />
+        </div>
+        <div>
+          <label for="idField">主键字段(id_field)</label>
+          <input id="idField" placeholder="如：id / bizId" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <label for="schemaName">Schema 名称</label>
+          <input id="schemaName" placeholder="如：new_activity" />
+        </div>
+        <div>
+          <label for="collectionName">Collection 名称</label>
+          <input id="collectionName" placeholder="如：activities_ext" />
+        </div>
+      </div>
+      <label for="textFields">文本字段（逗号分隔）</label>
+      <input id="textFields" placeholder="如：name,description,content" />
+      <label for="metaFields">元数据字段（逗号分隔）</label>
+      <input id="metaFields" placeholder="如：store_no,type,status" />
+      <div class="row" style="margin-top:10px;">
+        <button id="btnRegister" class="secondary">注册Schema</button>
+        <button id="btnRefreshFiles">刷新文件列表</button>
+      </div>
+      <div id="onboardStatus" class="status"></div>
+    </section>
+
+    <section class="panel" style="margin-top:16px;">
+      <h2>已有表增量数据追加</h2>
+      <label for="appendSchema">选择 schema</label>
+      <select id="appendSchema"></select>
+      <label for="appendFile">上传增量xlsx（仅新增/变更行）</label>
+      <input id="appendFile" type="file" accept=".xlsx" />
+      <div class="row" style="margin-top:10px;">
+        <button id="btnAppendData" class="secondary">追加数据并索引</button>
+        <button id="btnAppendOnly">仅追加不索引</button>
+      </div>
+      <div id="appendStatus" class="status"></div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>索引控制</h2>
+        <label for="schema">Schema（可选）</label>
+        <select id="schema"></select>
+        <div class="row" style="margin-top:10px;">
+          <button id="btnLoadSchema" class="secondary">加载字段配置</button>
+          <button id="btnSaveSchema">保存字段变更</button>
+        </div>
+        <label for="schemaIdField">Schema 主键字段</label>
+        <input id="schemaIdField" placeholder="如：id / bizId" />
+        <label for="schemaTextFields">Schema 文本字段（逗号分隔）</label>
+        <input id="schemaTextFields" placeholder="如：title,content,noticeType" />
+        <label for="schemaMetaFields">Schema 元数据字段（逗号分隔）</label>
+        <input id="schemaMetaFields" placeholder="如：storeNO,status,gmtPublish" />
+        <div class="row" style="margin-top:10px;">
+          <button id="btnIndex" class="secondary">增量索引</button>
+          <button id="btnRefresh">刷新集合</button>
+        </div>
+        <div id="indexStatus" class="status"></div>
+      </div>
+
+      <div class="panel">
+        <h2>语义检索</h2>
+        <label for="collection">Collection</label>
+        <select id="collection"></select>
+        <label for="query">查询语句</label>
+        <textarea id="query" rows="3" placeholder="例如：适合文博主题、带权益兑换的活动玩法"></textarea>
+        <div class="row" style="margin-top:10px;">
+          <input id="topk" type="number" min="1" max="20" value="5" />
+          <button id="btnSearch">开始检索</button>
+        </div>
+        <div id="searchStatus" class="status"></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:16px;">
+      <h2>检索结果</h2>
+      <div id="results"></div>
+    </section>
+  </div>
+
+  <script>
+    const schemaEl = document.getElementById('schema');
+    const collectionEl = document.getElementById('collection');
+    const queryEl = document.getElementById('query');
+    const topkEl = document.getElementById('topk');
+    const resultsEl = document.getElementById('results');
+    const indexStatusEl = document.getElementById('indexStatus');
+    const searchStatusEl = document.getElementById('searchStatus');
+    const btnIndex = document.getElementById('btnIndex');
+    const btnSearch = document.getElementById('btnSearch');
+    const btnRefresh = document.getElementById('btnRefresh');
+    const btnLoadSchema = document.getElementById('btnLoadSchema');
+    const btnSaveSchema = document.getElementById('btnSaveSchema');
+    const schemaIdFieldEl = document.getElementById('schemaIdField');
+    const schemaTextFieldsEl = document.getElementById('schemaTextFields');
+    const schemaMetaFieldsEl = document.getElementById('schemaMetaFields');
+    const fileInputEl = document.getElementById('fileInput');
+    const fileListEl = document.getElementById('fileList');
+    const sheetNameEl = document.getElementById('sheetName');
+    const idFieldEl = document.getElementById('idField');
+    const schemaNameEl = document.getElementById('schemaName');
+    const collectionNameEl = document.getElementById('collectionName');
+    const textFieldsEl = document.getElementById('textFields');
+    const metaFieldsEl = document.getElementById('metaFields');
+    const onboardStatusEl = document.getElementById('onboardStatus');
+    const btnUpload = document.getElementById('btnUpload');
+    const btnAnalyze = document.getElementById('btnAnalyze');
+    const btnRegister = document.getElementById('btnRegister');
+    const btnRefreshFiles = document.getElementById('btnRefreshFiles');
+    const appendSchemaEl = document.getElementById('appendSchema');
+    const appendFileEl = document.getElementById('appendFile');
+    const btnAppendData = document.getElementById('btnAppendData');
+    const btnAppendOnly = document.getElementById('btnAppendOnly');
+    const appendStatusEl = document.getElementById('appendStatus');
+
+    function splitCsv(text) {
+      return (text || '').split(',').map(x => x.trim()).filter(Boolean);
+    }
+
+    async function readApiPayload(res) {
+      const raw = await res.text();
+      try {
+        return JSON.parse(raw || '{}');
+      } catch {
+        return { detail: raw || 'empty_response' };
+      }
+    }
+
+    async function loadFiles() {
+      const res = await fetch('/api/files');
+      const data = await res.json();
+      const items = data.items || [];
+      fileListEl.innerHTML = '';
+      items.forEach((x) => {
+        const opt = document.createElement('option');
+        opt.value = x.filename;
+        opt.textContent = x.filename;
+        fileListEl.appendChild(opt);
+      });
+    }
+
+    async function uploadFile() {
+      const f = fileInputEl.files?.[0];
+      if (!f) {
+        onboardStatusEl.textContent = '请选择要上传的xlsx文件';
+        return;
+      }
+      const form = new FormData();
+      form.append('file', f);
+      onboardStatusEl.textContent = '上传中...';
+      const res = await fetch('/api/upload', { method: 'POST', body: form });
+      const data = await res.json();
+      if (res.ok) {
+        onboardStatusEl.textContent = `上传成功: ${data.filename}`;
+        await loadFiles();
+        fileListEl.value = data.filename;
+      } else {
+        onboardStatusEl.textContent = `上传失败: ${JSON.stringify(data)}`;
+      }
+    }
+
+    async function analyzeFile() {
+      const filename = fileListEl.value;
+      if (!filename) {
+        onboardStatusEl.textContent = '请先选择文件';
+        return;
+      }
+      onboardStatusEl.textContent = '分析中...';
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename, sheet_name: sheetNameEl.value || null }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        onboardStatusEl.textContent = `分析失败: ${JSON.stringify(data)}`;
+        return;
+      }
+      sheetNameEl.value = data.selected_sheet || '';
+      const colNames = (data.columns || []).map(x => x.name);
+      if (!idFieldEl.value) {
+        const pickId = colNames.find(c => c.toLowerCase() === 'id') || colNames[0] || '';
+        idFieldEl.value = pickId;
+      }
+      if (!textFieldsEl.value) {
+        textFieldsEl.value = colNames.slice(0, 6).join(',');
+      }
+      if (!metaFieldsEl.value) {
+        metaFieldsEl.value = colNames.slice(0, 4).join(',');
+      }
+      if (!schemaNameEl.value) {
+        schemaNameEl.value = filename.replace('.xlsx', '').replace(/[^a-zA-Z0-9_]+/g, '_').toLowerCase();
+      }
+      if (!collectionNameEl.value) {
+        collectionNameEl.value = `${schemaNameEl.value}_col`;
+      }
+      onboardStatusEl.textContent = `分析完成: ${data.rows}行, ${colNames.length}列`;
+    }
+
+    async function registerSchema() {
+      const payload = {
+        filename: fileListEl.value,
+        sheet_name: sheetNameEl.value,
+        schema_name: schemaNameEl.value,
+        collection: collectionNameEl.value,
+        id_field: idFieldEl.value,
+        text_fields: splitCsv(textFieldsEl.value),
+        metadata_fields: splitCsv(metaFieldsEl.value),
+      };
+      onboardStatusEl.textContent = '注册中...';
+      const res = await fetch('/api/register_schema', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        onboardStatusEl.textContent = `注册失败: ${JSON.stringify(data)}`;
+        return;
+      }
+      onboardStatusEl.textContent = `注册成功: ${data.schema} -> ${data.collection}`;
+      await loadCollections();
+    }
+
+    async function loadCollections() {
+      const res = await fetch('/api/collections');
+      const data = await res.json();
+      const items = data.items || [];
+
+      schemaEl.innerHTML = '<option value="">全部</option>';
+      collectionEl.innerHTML = '';
+      appendSchemaEl.innerHTML = '';
+
+      items.forEach((x) => {
+        const o1 = document.createElement('option');
+        o1.value = x.schema;
+        o1.textContent = `${x.schema} -> ${x.collection}`;
+        schemaEl.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = x.collection;
+        o2.textContent = x.collection;
+        collectionEl.appendChild(o2);
+
+        const o3 = document.createElement('option');
+        o3.value = x.schema;
+        o3.textContent = `${x.schema} -> ${x.collection}`;
+        appendSchemaEl.appendChild(o3);
+      });
+    }
+
+    async function appendData(autoIndex) {
+      const schema = appendSchemaEl.value;
+      const f = appendFileEl.files?.[0];
+      if (!schema) {
+        appendStatusEl.textContent = '请先选择 schema';
+        return;
+      }
+      if (!f) {
+        appendStatusEl.textContent = '请先选择增量xlsx文件';
+        return;
+      }
+      const form = new FormData();
+      form.append('schema_name', schema);
+      form.append('auto_index', String(Boolean(autoIndex)));
+      form.append('file', f);
+
+      appendStatusEl.textContent = autoIndex ? '追加并索引中...' : '追加中...';
+      const res = await fetch('/api/append_data', { method: 'POST', body: form });
+      const data = await readApiPayload(res);
+      if (!res.ok) {
+        appendStatusEl.textContent = `追加失败: ${data.detail || JSON.stringify(data)}`;
+        return;
+      }
+
+      let msg = `追加成功: before=${data.before_rows}, incoming=${data.incoming_rows}, after=${data.after_rows}`;
+      if (data.deduped_by_id) {
+        msg += `, id_field=${data.id_field}`;
+      }
+      if (autoIndex && Array.isArray(data.index) && data.index.length) {
+        const s = data.index[0];
+        msg += ` | index upsert=${s.upserted}, deleted=${s.deleted}, unchanged=${s.unchanged}`;
+      }
+      appendStatusEl.textContent = msg;
+    }
+
+    async function runIndex() {
+      btnIndex.disabled = true;
+      indexStatusEl.textContent = '索引中，请稍候...';
+      const body = { schema_name: schemaEl.value || null };
+      try {
+        const res = await fetch('/api/index', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await readApiPayload(res);
+        if (!res.ok) {
+          indexStatusEl.textContent = `索引失败: ${data.detail || JSON.stringify(data)}`;
+          return;
+        }
+        const summary = (data.items || []).map(
+          x => `${x.schema}: upsert=${x.upserted}, deleted=${x.deleted}, unchanged=${x.unchanged}`
+        ).join(' | ');
+        indexStatusEl.textContent = summary || '索引完成';
+      } catch (e) {
+        indexStatusEl.textContent = `索引失败: ${e}`;
+      } finally {
+        btnIndex.disabled = false;
+      }
+    }
+
+    async function loadSchemaConfig() {
+      const raw = (schemaEl.value || '').trim();
+      const schema = raw.includes('->') ? raw.split('->')[0].trim() : raw;
+      if (!schema) {
+        indexStatusEl.textContent = '请先选择一个 schema';
+        return;
+      }
+      indexStatusEl.textContent = '加载schema字段中...';
+      const res = await fetch(`/api/schema/${encodeURIComponent(schema)}`);
+      const data = await readApiPayload(res);
+      if (!res.ok) {
+        const detail = data.detail || data;
+        if (res.status === 404) {
+          indexStatusEl.textContent = `加载失败: schema=${schema} 不存在，可能是服务未重启到最新版。`;
+        } else {
+          indexStatusEl.textContent = `加载失败: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`;
+        }
+        return;
+      }
+      schemaIdFieldEl.value = data.id_field || '';
+      schemaTextFieldsEl.value = (data.text_fields || []).join(',');
+      schemaMetaFieldsEl.value = (data.metadata_fields || []).join(',');
+      indexStatusEl.textContent = `已加载 ${schema} 字段配置`;
+    }
+
+    async function saveSchemaConfig() {
+      const schema = schemaEl.value;
+      if (!schema) {
+        indexStatusEl.textContent = '请先选择一个 schema';
+        return;
+      }
+      const payload = {
+        schema_name: schema,
+        id_field: schemaIdFieldEl.value || null,
+        text_fields: splitCsv(schemaTextFieldsEl.value),
+        metadata_fields: splitCsv(schemaMetaFieldsEl.value),
+      };
+      if (!payload.text_fields.length) {
+        indexStatusEl.textContent = 'text_fields 不能为空';
+        return;
+      }
+      indexStatusEl.textContent = '保存schema字段中...';
+      const res = await fetch('/api/update_schema', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await readApiPayload(res);
+      if (!res.ok) {
+        indexStatusEl.textContent = `保存失败: ${data.detail || JSON.stringify(data)}`;
+        return;
+      }
+      indexStatusEl.textContent = `保存成功: ${schema}，请点击“增量索引”生效`;
+    }
+
+    function renderResults(items) {
+      resultsEl.innerHTML = '';
+      if (!items.length) {
+        resultsEl.textContent = '暂无结果';
+        return;
+      }
+      items.forEach((x) => {
+        const div = document.createElement('div');
+        div.className = 'result-item';
+        div.innerHTML = `
+            <div class="meta">#${x.rank} | distance=${x.distance ?? 'n/a'} | ${JSON.stringify(x.metadata || {})}</div>
+            <div class="doc"></div>
+          `;
+        div.querySelector('.doc').textContent = x.document || '';
+        resultsEl.appendChild(div);
+      });
+    }
+
+    async function runSearch() {
+      btnSearch.disabled = true;
+      searchStatusEl.textContent = '检索中...';
+      try {
+        const res = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            collection: collectionEl.value,
+            query: queryEl.value,
+            top_k: Number(topkEl.value || 5),
+          }),
+        });
+        const data = await readApiPayload(res);
+        if (!res.ok) {
+          searchStatusEl.textContent = `检索失败: ${data.detail || JSON.stringify(data)}`;
+          return;
+        }
+        const items = data.items || [];
+        renderResults(items);
+        searchStatusEl.textContent = `检索完成，共 ${items.length} 条`;
+      } catch (e) {
+        searchStatusEl.textContent = `检索失败: ${e}`;
+      } finally {
+        btnSearch.disabled = false;
+      }
+    }
+
+    btnIndex.addEventListener('click', runIndex);
+    btnSearch.addEventListener('click', runSearch);
+    btnRefresh.addEventListener('click', loadCollections);
+    btnLoadSchema.addEventListener('click', loadSchemaConfig);
+    btnSaveSchema.addEventListener('click', saveSchemaConfig);
+    btnUpload.addEventListener('click', uploadFile);
+    btnAnalyze.addEventListener('click', analyzeFile);
+    btnRegister.addEventListener('click', registerSchema);
+    btnRefreshFiles.addEventListener('click', loadFiles);
+    btnAppendData.addEventListener('click', () => appendData(true));
+    btnAppendOnly.addEventListener('click', () => appendData(false));
+
+    loadCollections();
+    loadFiles();
+  </script>
+</body>
+
+</html>

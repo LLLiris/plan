@@ -1,0 +1,27 @@
+name: "t_store"
+collection: "stores"
+file_pattern: "*t_store*.xlsx"
+sheet_name: "t_store"
+id_field: "id"
+text_template: |
+  [品牌馆]
+  店铺ID: {id}
+  店铺编号: {store_no}
+  名称: {name}
+  描述: {description}
+  入驻状态: {settled_status}
+  域名: {domain_name}
+  等级: {level}
+  最大流通量: {max_circulate_quantity}
+  风险等级: {risk}
+  需求最低率: {demand_lowest_rate}
+  需求最高率: {demand_highest_rate}
+metadata_fields:
+  - id
+  - store_no
+  - name
+  - settled_status
+  - domain_name
+  - level
+  - risk
+drop_if_null_ratio_above: 0.98

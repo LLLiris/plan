@@ -1,0 +1,9 @@
+chromadb
+sentence-transformers
+pandas
+openpyxl
+pyyaml
+rich
+fastapi
+uvicorn
+python-multipart

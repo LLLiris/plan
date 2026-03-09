@@ -1,0 +1,47 @@
+paths:
+  source_dir: "./source"
+  chroma_dir: "./data/chroma"
+  state_dir: "./data/state"
+
+embedding:
+  model_name: "./models/bge-small-zh-v1.5"
+
+index:
+  default_top_k: 5
+  similarity_metric: "cosine"
+
+llm:
+  provider: "volcengine"
+  model: "deepseek-v3-2-251201"
+  base_url: "https://ark.cn-beijing.volces.com/api/v3"
+  api_key: "91d777e0-6907-4436-b6c6-9fb6c2da200f"
+  max_tokens: 4096
+  temperature: 0.3
+
+dynamic_data:
+  enabled: true
+  timeout_seconds: 8
+  base_url: "https://apimall.ubanquan.cn"
+  headers:
+    accept: "application/json, text/plain, */*"
+    appversion: "3.9.0"
+    requestchannel: "UBQ_H5"
+    origin: "https://h5.ubanquan.cn"
+    referer: "https://h5.ubanquan.cn/"
+    token: "eyJ0eXBlIjoiSldUIiwiYWxnIjoiSFM1MTIifQ.eyJidWNrZXROYW1lIjoiIiwiZGlzcGxheU5hbWUiOiLpl6rljaHpm4blvq7kv6HlsI_nqIvluo8tNGZPeWg2Iiwicm9sZXMiOltdLCJhdmF0YXIiOiJvYnNfNzg4ODAzMzE2ODAwMDAxNjA0NjU2NDgzIiwidXNlcklkIjoiOTUxNTAzMjM2OTAwMDAxNzcwNzc4Mzg5IiwicGhvbmUiOiIxNTg3MzI1MDM2NyIsImNvcHlyaWdodEJyb2tlciI6ZmFsc2UsImludml0ZUNvZGUiOiIiLCJjb3B5cmlnaHRCcm9rZXJBZ2VudCI6ZmFsc2UsImlkIjo1NTU0MDYzLCJyZWFsTmFtZVR5cGUiOiIiLCJleHAiOjE3NzMyOTgyNzMsImlhdCI6MTc3MjY5MzQ3MywicmVhbE5hbWVBdXRoIjpmYWxzZSwidXNlcm5hbWUiOiLpl6rljaHpm4blvq7kv6HlsI_nqIvluo8tNGZPeWg2In0.1wA7Kslz67nAi2GbLggy0JST-1zcwBrYfKmby0HoIIM997eYAFjA-70zD7rk1iC62aQiJx8eM8Yr-xGyu9a1aQ"
+  endpoints:
+    market_snapshot: "/api/client-ubq-app/fun/me/summary"
+    trade_stat_agg: "/api/client-ubq-app/merchant/getMetaNfrTradeStatAgg"
+    trade_stat_ranking: "/api/client-ubq-app/merchant/searchMetaNfrTradeStat"
+  endpoint_query_keys:
+    market_snapshot: []
+    trade_stat_agg:
+      - storeNo
+      - statType
+    trade_stat_ranking:
+      - pageNum
+      - pageSize
+      - storeNo
+      - statType
+      - sortField
+      - sortOrder

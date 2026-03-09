@@ -1,0 +1,26 @@
+name: "notice"
+collection: "notices"
+file_pattern: "*notice*.xlsx"
+sheet_name: "notice"
+id_field: "bizId"
+text_template: |
+  [公告]
+  公告ID: {bizId}
+  店铺编号: {storeNO}
+  标题: {title}
+  内容: {content}
+  来源: {source}
+  状态: {status}
+  类型: {noticeType}
+  子类型: {noticeSubType}
+  发布时间: {gmtPublish}
+metadata_fields:
+  - bizId
+  - storeNO
+  - status
+  - noticeType
+  - noticeSubType
+  - gmtCreate
+  - gmtPublish
+  - updateTime
+drop_if_null_ratio_above: 0.98

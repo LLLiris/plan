@@ -1,0 +1,33 @@
+name: "privilege_template"
+collection: "privileges"
+file_pattern: "*privilege_template*.xlsx"
+sheet_name: "privilege_template"
+id_field: "id"
+text_template: |
+  [权益]
+  权益ID: {id}
+  模板编号: {template_no}
+  店铺编号: {store_no}
+  平台: {platform}
+  名称: {name}
+  定义类型: {definition_type}
+  是否实物: {is_actual_goods}
+  描述: {description}
+  领取开始: {receive_start_time}
+  领取结束: {receive_end_time}
+  频率: {frequency}
+  数量: {quantity}
+  子类型: {subtype}
+  创建时间: {gmt_create}
+metadata_fields:
+  - id
+  - template_no
+  - store_no
+  - platform
+  - definition_type
+  - is_actual_goods
+  - frequency
+  - quantity
+  - subtype
+  - gmt_create
+drop_if_null_ratio_above: 0.98

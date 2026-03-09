@@ -1,0 +1,27 @@
+name: "platform_activity"
+collection: "activities"
+file_pattern: "*platform_activity*.xlsx"
+sheet_name: "platform_activity"
+id_field: "id"
+text_template: |
+  [活动]
+  活动ID: {id}
+  活动编号: {biz_no}
+  店铺编号: {store_no}
+  名称: {name}
+  类型: {type}
+  状态: {status}
+  开始时间: {start_time}
+  结束时间: {end_time}
+  终端: {terminal}
+  创建时间: {gmt_create}
+metadata_fields:
+  - id
+  - biz_no
+  - store_no
+  - type
+  - status
+  - start_time
+  - end_time
+  - terminal
+drop_if_null_ratio_above: 0.98

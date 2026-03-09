@@ -1,0 +1,38 @@
+name: "meta_product"
+collection: "products"
+file_pattern: "*meta_product*.xlsx"
+sheet_name: "meta_product"
+id_field: "id"
+text_template: |
+  [产品]
+  产品ID: {id}
+  产品编号: {meta_product_no}
+  产品名称: {meta_product_name}
+  店铺编号: {store_no}
+  店铺名称: {store_name}
+  平台: {platform}
+  作者: {author_name}
+  作者笔名: {author_pen_name}
+  合约名称: {contract_name}
+  版权权益说明: {rights_description}
+  类型: {type}
+  总量: {total_quantity}
+  已发行数量: {produce_quantity}
+  故事: {story}
+  交易模式: {transaction_mode}
+  交易状态: {trade_status}
+  创建时间: {gmt_create}
+  修改时间: {gmt_modify}
+metadata_fields:
+  - id
+  - meta_product_no
+  - store_no
+  - store_name
+  - platform
+  - type
+  - publish_status
+  - trade_status
+  - transaction_mode
+  - gmt_create
+  - gmt_modify
+drop_if_null_ratio_above: 0.98
